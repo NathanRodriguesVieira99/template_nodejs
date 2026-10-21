@@ -23,7 +23,11 @@ export class FastifyAdapter implements HttpServer {
     await this.app?.close();
   }
 
-  register(method: Http.Method, url: string, callback: (request: Http.Request) => Promise<Http.Response>): void {
+  register(
+    method: Http.Method,
+    url: string,
+    callback: (request: Http.Request) => Promise<Http.Response>,
+  ): void {
     this.app.route({
       method,
       url,

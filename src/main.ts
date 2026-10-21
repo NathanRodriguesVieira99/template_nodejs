@@ -7,9 +7,15 @@ import type { HttpServer } from "./infra/http/http-server.ts";
 import type { DatabaseConnection } from "./infra/database/database-connection.ts";
 import type { MessageBroker } from "./infra/messaging/message-broker.ts";
 
-const messageBroker: MessageBroker = new KafkaJsAdapter([String(process.env.KAFKA_BROKER)], "groupId", "clientId");
+const messageBroker: MessageBroker = new KafkaJsAdapter(
+  [String(process.env.KAFKA_BROKER)],
+  "groupId",
+  "clientId",
+);
 await messageBroker.connect();
-const databaseConnection: DatabaseConnection = new PGPromiseAdapter(String(process.env.DATABASE_URL));
+const databaseConnection: DatabaseConnection = new PGPromiseAdapter(
+  String(process.env.DATABASE_URL),
+);
 const httpServer: HttpServer = new FastifyAdapter();
 httpServer.listen(Number(process.env.PORT));
 
