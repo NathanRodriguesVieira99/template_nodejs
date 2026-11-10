@@ -1,7 +1,7 @@
 import fastify, { type FastifyInstance } from "fastify";
 import fastifyCors from "@fastify/cors";
 import logger from "@/external/observability/logger.ts";
-import { Http, type HttpServer } from "../../infra/http/http-server.ts";
+import { Http, type HttpServer } from "../../application/ports/http/http-server.ts";
 
 export class FastifyAdapter implements HttpServer {
   private app: FastifyInstance;
@@ -19,8 +19,8 @@ export class FastifyAdapter implements HttpServer {
   }
 
   async close(): Promise<void> {
-    logger.info("HTTP Server connection closed");
     await this.app?.close();
+    logger.info("HTTP Server connection closed");
   }
 
   register(
