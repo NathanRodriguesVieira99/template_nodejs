@@ -1,5 +1,5 @@
 import pgPromise from "pg-promise";
-import type { DatabaseConnection } from "@/infra/database/database-connection.ts";
+import type { DatabaseConnection } from "@/application/ports/database/database-connection.ts";
 import logger from "../observability/logger.ts";
 
 export class PGPromiseAdapter implements DatabaseConnection {

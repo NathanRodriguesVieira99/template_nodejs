@@ -1,14 +1,19 @@
+import { PostgreSqlContainer, StartedPostgreSqlContainer } from "@testcontainers/postgresql";
 import { PGPromiseAdapter } from "@/external/database/pg-promise.adapter.ts";
-import type { DatabaseConnection } from "@/infra/database/database-connection.ts";
+import type { DatabaseConnection } from "@/application/ports/database/database-connection.ts";
 
+let container: StartedPostgreSqlContainer;
 let sut: DatabaseConnection;
 
-beforeAll(() => {
-  sut = new PGPromiseAdapter(String(process.env.DATABASE_URL));
+beforeAll(async () => {
+  container = await new PostgreSqlContainer("postgres:18-alpine").start();
+  const url = container.getConnectionUri();
+  sut = new PGPromiseAdapter(String(url));
 });
 
 afterAll(async () => {
   await sut.close();
+  await container.stop();
 });
 
 describe("PGPromiseAdapter", () => {

@@ -4,10 +4,11 @@ import { defineConfig } from "vitest/config";
 loadEnvFile(".env.dev");
 
 export default defineConfig({
-  test: {
-    globals: true,
-  },
   resolve: {
     tsconfigPaths: true,
+  },
+  test: {
+    globals: true,
+    testTimeout: 30_000,
   },
 });
