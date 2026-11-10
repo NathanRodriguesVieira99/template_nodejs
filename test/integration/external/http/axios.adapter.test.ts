@@ -1,9 +1,9 @@
 import nock from "nock";
 import sinon from "sinon";
 import axios from "axios";
-import { Http } from "@/infra/http/http-server.ts";
+import { Http } from "@/application/ports/http/http-server.ts";
 import { AxiosAdapter } from "@/external/http/axios.adapter.ts";
-import type { HttpClient } from "@/infra/http/http-client.ts";
+import type { HttpClient } from "@/application/ports/http/http-client.ts";
 
 let sut: HttpClient;
 
