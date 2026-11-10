@@ -1,6 +1,6 @@
 import axios, { type AxiosError, type AxiosInstance } from "axios";
-import { Http } from "@/infra/http/http-server.ts";
-import type { HttpClient, HttpRequest } from "@/infra/http/http-client.ts";
+import { Http } from "@/application/ports/http/http-server.ts";
+import type { HttpClient, HttpRequest } from "@/application/ports/http/http-client.ts";
 
 export class AxiosAdapter implements HttpClient {
   private instance: AxiosInstance;

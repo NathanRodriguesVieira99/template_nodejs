@@ -1,15 +1,15 @@
 import type { Http } from "./http-server.ts";
 
-export type HttpRequest<RequestBody = unknown> = {
+export interface HttpRequest<RequestBody = unknown> {
   url: string;
   endpoint: string;
   method: Http.Method;
   headers?: Record<string, string>;
   params?: Record<string, unknown>;
   body?: RequestBody;
-};
+}
 
-export type HttpClient = {
+export interface HttpClient {
   request: <Response, RequestBody>({
     url,
     endpoint,
@@ -18,4 +18,4 @@ export type HttpClient = {
     params,
     body,
   }: HttpRequest<RequestBody>) => Promise<Response>;
-};
+}
