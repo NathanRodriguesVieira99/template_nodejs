@@ -1,8 +1,16 @@
 import type { Producer } from "@ousiaresearch/kafkajs";
 import type { DeadLetterQueueProducer, DeadLetterQueueRecord } from "./dead-letter-queue.ts";
 
+type KafkaDeadLetterQueueProducer = {
+  producer: Producer;
+};
+
 export class KafkaDeadLetterQueueAdapter implements DeadLetterQueueProducer {
-  constructor(private readonly producer: Producer) {}
+  private readonly producer: Producer;
+
+  constructor({ producer }: KafkaDeadLetterQueueProducer) {
+    this.producer = producer;
+  }
 
   async produce({ topic, partition, message, error }: DeadLetterQueueRecord): Promise<void> {
     await this.producer.send({

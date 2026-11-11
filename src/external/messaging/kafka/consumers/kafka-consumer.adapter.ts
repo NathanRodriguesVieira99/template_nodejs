@@ -2,6 +2,7 @@ import logger from "../../../observability/logger.ts";
 import type { Consumer } from "@ousiaresearch/kafkajs";
 import type { Message } from "@/application/messages/message.ts";
 import type { DeadLetterQueueProducer } from "../producers/dead-letter-queue/dead-letter-queue.ts";
+import type { MessageConsumer } from "@/application/contracts/messaging/message-consumer.ts";
 
 type KafkaConsumerOptions = {
   consumer: Consumer;
@@ -9,18 +10,14 @@ type KafkaConsumerOptions = {
   fromBeginning?: boolean;
 };
 
-export class KafkaConsumerAdapter {
+export class KafkaConsumerAdapter implements MessageConsumer {
   private readonly consumer: Consumer;
-  private readonly produceMessageToDeadLetterQueue: DeadLetterQueueProducer;
+  private readonly deadLetterQueueProducer: DeadLetterQueueProducer;
   private readonly fromBeginning: boolean;
 
-  constructor({
-    consumer,
-    deadLetterQueueProducer: produceMessageToDeadLetterQueue,
-    fromBeginning = false,
-  }: KafkaConsumerOptions) {
+  constructor({ consumer, deadLetterQueueProducer, fromBeginning = false }: KafkaConsumerOptions) {
     this.consumer = consumer;
-    this.produceMessageToDeadLetterQueue = produceMessageToDeadLetterQueue;
+    this.deadLetterQueueProducer = deadLetterQueueProducer;
     this.fromBeginning = fromBeginning;
   }
 
@@ -44,7 +41,7 @@ export class KafkaConsumerAdapter {
           await handler(consumedMessage);
         } catch (error) {
           try {
-            await this.produceMessageToDeadLetterQueue.produce({
+            await this.deadLetterQueueProducer.produce({
               topic,
               partition,
               message: rawMessage,

@@ -3,8 +3,16 @@ import type { Producer } from "@ousiaresearch/kafkajs";
 import type { Message } from "@/application/messages/message.ts";
 import type { MessageProducer } from "@/application/contracts/messaging/message-producer.ts";
 
+type KafkaProducerOptions = {
+  producer: Producer;
+};
+
 export class KafkaProducerAdapter implements MessageProducer {
-  constructor(private readonly producer: Producer) {}
+  private readonly producer: Producer;
+
+  constructor({ producer }: KafkaProducerOptions) {
+    this.producer = producer;
+  }
 
   async connect(): Promise<void> {
     await this.producer.connect();
