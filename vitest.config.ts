@@ -9,6 +9,9 @@ export default defineConfig({
   },
   test: {
     globals: true,
-    testTimeout: 30_000,
+    coverage: {
+      include: ["src/**"],
+      exclude: ["src/application/contracts/**", "src/external/observability/**"],
+    },
   },
 });
