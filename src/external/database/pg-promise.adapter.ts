@@ -5,8 +5,8 @@ import logger from "../observability/logger.ts";
 export class PGPromiseAdapter implements DatabaseConnection {
   private readonly connection: pgPromise.IDatabase<{}>;
   constructor(databaseURL: string) {
-    logger.info("Database connected");
     this.connection = pgPromise()(databaseURL);
+    logger.info("PostgreSQL database connected");
   }
 
   async query(statement: string, params: any[]): Promise<any> {
@@ -16,8 +16,8 @@ export class PGPromiseAdapter implements DatabaseConnection {
   }
 
   async close(): Promise<void> {
-    logger.info("Database connection closed");
     await this.connection.$pool.end();
+    logger.info("PostgreSQL database connection closed");
   }
 
   private normalizeStatement(statement: string): string {
