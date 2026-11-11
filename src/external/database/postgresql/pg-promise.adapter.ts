@@ -1,6 +1,6 @@
 import pgPromise from "pg-promise";
-import type { DatabaseConnection } from "@/application/ports/database/database-connection.ts";
-import logger from "../observability/logger.ts";
+import logger from "@/external/observability/logger.ts";
+import type { DatabaseConnection } from "@/application/contracts/database/database-connection.ts";
 
 export class PGPromiseAdapter implements DatabaseConnection {
   private readonly connection: pgPromise.IDatabase<{}>;

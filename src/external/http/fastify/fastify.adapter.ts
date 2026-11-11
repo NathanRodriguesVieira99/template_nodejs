@@ -1,7 +1,7 @@
 import fastify, { type FastifyInstance } from "fastify";
 import fastifyCors from "@fastify/cors";
 import logger from "@/external/observability/logger.ts";
-import { Http, type HttpServer } from "../../application/ports/http/http-server.ts";
+import { Http, type HttpServer } from "@/application/contracts/http/http-server.ts";
 
 export class FastifyAdapter implements HttpServer {
   private app: FastifyInstance;

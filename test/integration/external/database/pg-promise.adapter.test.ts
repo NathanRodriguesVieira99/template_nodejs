@@ -1,6 +1,6 @@
 import { PostgreSqlContainer, StartedPostgreSqlContainer } from "@testcontainers/postgresql";
-import { PGPromiseAdapter } from "@/external/database/pg-promise.adapter.ts";
-import type { DatabaseConnection } from "@/application/ports/database/database-connection.ts";
+import { PGPromiseAdapter } from "@/external/database/postgresql/pg-promise.adapter.ts";
+import type { DatabaseConnection } from "@/application/contracts/database/database-connection.ts";
 
 let container: StartedPostgreSqlContainer;
 let sut: DatabaseConnection;
