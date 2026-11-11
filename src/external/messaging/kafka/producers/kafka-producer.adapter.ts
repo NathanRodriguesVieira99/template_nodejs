@@ -1,20 +1,10 @@
-import logger from "../../observability/logger.ts";
-import { Kafka, type Producer } from "@ousiaresearch/kafkajs";
+import logger from "../../../observability/logger.ts";
+import type { Producer } from "@ousiaresearch/kafkajs";
 import type { Message } from "@/application/messages/message.ts";
-import type { MessageProducer } from "@/application/ports/messaging/message-producer.ts";
-
-type KafkaProducerOptions = {
-  brokers: string[];
-  clientId: string;
-};
+import type { MessageProducer } from "@/application/contracts/messaging/message-producer.ts";
 
 export class KafkaProducerAdapter implements MessageProducer {
-  private readonly producer: Producer;
-
-  constructor({ brokers, clientId }: KafkaProducerOptions) {
-    const kafka = new Kafka({ brokers, clientId });
-    this.producer = kafka.producer();
-  }
+  constructor(private readonly producer: Producer) {}
 
   async connect(): Promise<void> {
     await this.producer.connect();

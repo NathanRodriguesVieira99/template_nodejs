@@ -1,30 +1,31 @@
-import logger from "../../observability/logger.ts";
-import { Kafka, type Consumer, type KafkaMessage, type Producer } from "@ousiaresearch/kafkajs";
+import logger from "../../../observability/logger.ts";
+import type { Consumer } from "@ousiaresearch/kafkajs";
 import type { Message } from "@/application/messages/message.ts";
-import type { MessageConsumer } from "@/application/ports/messaging/message-consumer.ts";
+import type { DeadLetterQueueProducer } from "../producers/dead-letter-queue/dead-letter-queue.ts";
 
 type KafkaConsumerOptions = {
-  brokers: string[];
-  clientId: string;
-  groupId: string;
+  consumer: Consumer;
+  deadLetterQueueProducer: DeadLetterQueueProducer;
   fromBeginning?: boolean;
 };
 
-export class KafkaConsumerAdapter implements MessageConsumer {
+export class KafkaConsumerAdapter {
   private readonly consumer: Consumer;
-  private readonly dlqProducer: Producer;
+  private readonly produceMessageToDeadLetterQueue: DeadLetterQueueProducer;
   private readonly fromBeginning: boolean;
 
-  constructor({ brokers, clientId, groupId, fromBeginning = false }: KafkaConsumerOptions) {
-    const kafka = new Kafka({ brokers, clientId });
-    this.consumer = kafka.consumer({ groupId });
-    this.dlqProducer = kafka.producer();
+  constructor({
+    consumer,
+    deadLetterQueueProducer: produceMessageToDeadLetterQueue,
+    fromBeginning = false,
+  }: KafkaConsumerOptions) {
+    this.consumer = consumer;
+    this.produceMessageToDeadLetterQueue = produceMessageToDeadLetterQueue;
     this.fromBeginning = fromBeginning;
   }
 
   async connect(): Promise<void> {
     await this.consumer.connect();
-    await this.dlqProducer.connect();
     logger.info("Kafka Consumer connected");
   }
 
@@ -43,8 +44,13 @@ export class KafkaConsumerAdapter implements MessageConsumer {
           await handler(consumedMessage);
         } catch (error) {
           try {
-            await this.sendMessageToDLQ(topic, rawMessage, partition, error);
-            logger.error(
+            await this.produceMessageToDeadLetterQueue.produce({
+              topic,
+              partition,
+              message: rawMessage,
+              error,
+            });
+            logger.warn(
               { topic, partition, offset: rawMessage.offset },
               "message handling failed, sent to Dead Letter Queue",
             );
@@ -68,36 +74,11 @@ export class KafkaConsumerAdapter implements MessageConsumer {
 
   async disconnect(): Promise<void> {
     await this.consumer.disconnect();
-    await this.dlqProducer.disconnect();
-    logger.info("Message Broker connection closed");
+    logger.info("Kafka Consumer connection closed");
   }
 
-  private deserializeMessage<Payload>(rawMessage: string): Message<Payload> {
-    const parsedMessage = JSON.parse(rawMessage);
+  private deserializeMessage<Payload>(message: string): Message<Payload> {
+    const parsedMessage = JSON.parse(message);
     return { ...parsedMessage, occurredAt: new Date(parsedMessage.occurredAt) };
-  }
-
-  private async sendMessageToDLQ(
-    topic: string,
-    rawMessage: KafkaMessage,
-    partition: number,
-    error: unknown,
-  ): Promise<void> {
-    await this.dlqProducer.send({
-      topic: `${topic}.dlq`,
-      messages: [
-        {
-          key: rawMessage.key,
-          value: rawMessage.value,
-          headers: {
-            ...rawMessage.headers,
-            "dlq.original-topic": topic,
-            "dlq.original-partition": String(partition),
-            "dlq.original-offset": rawMessage.offset,
-            "dlq.error": String(error),
-          },
-        },
-      ],
-    });
   }
 }

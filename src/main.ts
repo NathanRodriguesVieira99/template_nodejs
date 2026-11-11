@@ -1,26 +1,22 @@
 import "./external/observability/instrumentation.ts";
 import logger from "./external/observability/logger.ts";
-import { FastifyAdapter } from "./external/http/fastify.adapter.ts";
-import { PGPromiseAdapter } from "./external/database/pg-promise.adapter.ts";
-import { KafkaProducerAdapter } from "./external/messaging/kafka/kafka-producer.adapter.ts";
-import { KafkaConsumerAdapter } from "./external/messaging/kafka/kafka-consumer.adapter.ts";
-import type { HttpServer } from "./application/ports/http/http-server.ts";
-import type { DatabaseConnection } from "./application/ports/database/database-connection.ts";
-import type { MessageProducer } from "./application/ports/messaging/message-producer.ts";
-import type { MessageConsumer } from "./application/ports/messaging/message-consumer.ts";
+import { FastifyAdapter } from "./external/http/fastify/fastify.adapter.ts";
+import { PGPromiseAdapter } from "./external/database/postgresql/pg-promise.adapter.ts";
+import { RedisAdapter } from "./external/cache/redis/redis.adapter.ts";
+import { KafkaFactory } from "./external/messaging/kafka/kafka.factory.ts";
+import type { HttpServer } from "./application/contracts/http/http-server.ts";
+import type { DatabaseConnection } from "./application/contracts/database/database-connection.ts";
+import type { Cache } from "./application/contracts/cache/cache.ts";
 
-const messageProducer: MessageProducer = new KafkaProducerAdapter({
+const { messageProducer, messageConsumer } = KafkaFactory.create({
   brokers: [String(process.env.KAFKA_BROKER)],
   clientId: "clientId",
+  groupId: "groupId",
 });
 await messageProducer.connect();
-
-const messageConsumer: MessageConsumer = new KafkaConsumerAdapter({
-  brokers: [String(process.env.KAFKA_BROKER)],
-  groupId: "groupId",
-  clientId: "clientId",
-});
 await messageConsumer.connect();
+
+const cache: Cache = new RedisAdapter();
 
 const databaseConnection: DatabaseConnection = new PGPromiseAdapter(
   String(process.env.DATABASE_URL),
