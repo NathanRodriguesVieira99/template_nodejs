@@ -25,5 +25,6 @@ export default defineConfig({
     "typescript/await-thenable": "warn",
     "typescript/triple-slash-reference": "warn",
     "typescript/no-misused-new": "warn",
+    "typescript/no-extraneous-class": "off",
   },
 });
