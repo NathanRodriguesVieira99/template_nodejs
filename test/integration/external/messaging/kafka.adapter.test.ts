@@ -64,45 +64,47 @@ const waitForMessage = async <Payload>(
   });
 };
 
-describe("KafkaConsumerAdapter & KafkaProducerAdapter", () => {
-  it("should produce & consume a message", async () => {
-    const happyPathConsumer = newKafkaConsumer("happy-path");
-    await happyPathConsumer.connect();
-    try {
-      const payload = { id: randomUUID(), username: "fake name", age: 21 };
-      const message = buildMessage(`test-topic-${randomUUID()}`, payload);
-      const topic = message.name;
-      const receivedMessage = waitForMessage<typeof payload>(happyPathConsumer, topic);
-      await producer.produce(message);
-      expect(await receivedMessage).toEqual(message);
-    } finally {
-      await happyPathConsumer.disconnect();
-    }
-  });
-  it("should send failing messages to Dead Letter Queue", async () => {
-    const dlqFailingConsumer = newKafkaConsumer("dlq-failing");
-    const dlqConsumer = newKafkaConsumer("dlq-inspector");
-    await dlqFailingConsumer.connect();
-    await dlqConsumer.connect();
-    try {
-      const payload = { reason: "error" };
-      const message = buildMessage(`test-topic-dlq-${randomUUID()}`, payload);
-      const topic = message.name;
-      const marker = buildMessage(`${topic}.dlq`, payload);
-      await producer.produce(marker);
-      await producer.produce(message);
-      const deadLetterQueue = waitForMessage<typeof payload>(
-        dlqConsumer,
-        `${topic}.dlq`,
-        (consumedMessage) => consumedMessage.id !== marker.id,
-      );
-      await dlqFailingConsumer.consume<typeof payload>(topic, async () => {
-        throw new Error("handler error");
-      });
-      expect(await deadLetterQueue).toEqual(message);
-    } finally {
-      await dlqFailingConsumer.disconnect();
-      await dlqConsumer.disconnect();
-    }
-  });
+it("should produce & consume a message", async () => {
+  const happyPathConsumer = newKafkaConsumer("happy-path");
+  await happyPathConsumer.connect();
+  try {
+    const payload = {
+      id: randomUUID(),
+      username: "fake name",
+      age: 21,
+    };
+    const message = buildMessage(`test-topic-${randomUUID()}`, payload);
+    const topic = message.name;
+    const receivedMessage = waitForMessage<typeof payload>(happyPathConsumer, topic);
+    await producer.produce(message);
+    expect(await receivedMessage).toEqual(message);
+  } finally {
+    await happyPathConsumer.disconnect();
+  }
+});
+it("should send failing messages to Dead Letter Queue", async () => {
+  const dlqFailingConsumer = newKafkaConsumer("dlq-failing");
+  const dlqConsumer = newKafkaConsumer("dlq-inspector");
+  await dlqFailingConsumer.connect();
+  await dlqConsumer.connect();
+  try {
+    const payload = { reason: "error" };
+    const message = buildMessage(`test-topic-dlq-${randomUUID()}`, payload);
+    const topic = message.name;
+    const marker = buildMessage(`${topic}.dlq`, payload);
+    await producer.produce(marker);
+    await producer.produce(message);
+    const deadLetterQueue = waitForMessage<typeof payload>(
+      dlqConsumer,
+      `${topic}.dlq`,
+      (consumedMessage) => consumedMessage.id !== marker.id,
+    );
+    await dlqFailingConsumer.consume<typeof payload>(topic, async () => {
+      throw new Error("handler error");
+    });
+    expect(await deadLetterQueue).toEqual(message);
+  } finally {
+    await dlqFailingConsumer.disconnect();
+    await dlqConsumer.disconnect();
+  }
 });
